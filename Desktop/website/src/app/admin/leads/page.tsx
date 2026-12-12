@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { LeadStatus } from "@/types";
+import { LOCATION_FILTERS, SOURCE_LABELS, isQaLead } from "@/lib/admin-leads";
 import {
   Search,
   Phone,
@@ -190,8 +191,8 @@ export default function LeadsPage() {
       l.phone.includes(search) ||
       l.email.toLowerCase().includes(search.toLowerCase());
     const matchStatus = statusFilter === "all" || l.leadStatus === statusFilter;
-    const matchLocation =
-      !locationFilter || l.locationPreference.toLowerCase().includes(locationFilter.toLowerCase());
+    const locFilter = LOCATION_FILTERS.find((f) => f.value === locationFilter);
+    const matchLocation = !locFilter || locFilter.match.test(`${l.locationPreference} ${l.propertyName ?? ""}`);
     return matchSearch && matchStatus && matchLocation;
   });
 
@@ -258,8 +259,9 @@ export default function LeadsPage() {
                   className="text-sm border border-[#E2DDD6] rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#0D2F5B] text-[#162338]"
                 >
                   <option value="">All Locations</option>
-                  <option value="Panvel">Panvel</option>
-                  <option value="Khalapur">Khalapur - Khopoli</option>
+                  {LOCATION_FILTERS.map((f) => (
+                    <option key={f.value} value={f.value}>{f.label}</option>
+                  ))}
                 </select>
                 {(search || statusFilter !== "all" || locationFilter) && (
                   <button
@@ -326,7 +328,10 @@ export default function LeadsPage() {
                                 {lead.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
                               </div>
                               <div>
-                                <div className="text-[#162338] text-sm font-semibold">{lead.name}</div>
+                                <div className="text-[#162338] text-sm font-semibold">
+                                  {lead.name}
+                                  {isQaLead(lead) && <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700 align-middle">QA</span>}
+                                </div>
                                 <div className="text-[#6B7B94] text-xs">{lead.phone}</div>
                                 {lead.email && <div className="text-[#6B7B94] text-xs">{lead.email}</div>}
                               </div>
@@ -334,6 +339,7 @@ export default function LeadsPage() {
                             <div className="hidden md:block">
                               <div className="text-[#162338] text-xs font-medium">{lead.locationPreference || "—"}</div>
                               <div className="text-[#6B7B94] text-xs">{lead.budgetRange || "—"}</div>
+                              {lead.propertyName && <div className="text-[#6B7B94] text-xs truncate max-w-[220px]" title={lead.propertyName}>{lead.propertyName}</div>}
                             </div>
                             <div className="hidden md:block">
                               <span className={`text-xs px-2 py-1 rounded-full font-semibold ${cfg.bg} ${cfg.color}`}>
@@ -455,7 +461,7 @@ export default function LeadsPage() {
                     ["Land area", selectedLead.landArea],
                     ["Property", selectedLead.propertyName],
                     ["Preferred visit date", selectedLead.visitDate],
-                    ["Source", [selectedLead.source, selectedLead.utmSource, selectedLead.utmMedium, selectedLead.utmCampaign].filter(Boolean).join(" / ")],
+                    ["Source", [SOURCE_LABELS[selectedLead.source ?? ""] ?? selectedLead.source, selectedLead.utmSource, selectedLead.utmMedium, selectedLead.utmCampaign].filter(Boolean).join(" / ")],
                     ["Google click ID", selectedLead.gclid || selectedLead.gbraid || selectedLead.wbraid],
                   ] as const
                 ).map(([label, value]) =>

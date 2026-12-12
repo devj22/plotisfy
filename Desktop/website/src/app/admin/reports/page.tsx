@@ -2,19 +2,7 @@
 
 import { useMemo, useState } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
-import { LEAD_STATUS_LABELS, isSiteVisit, useAdminLeads, type AdminLead } from "@/lib/admin-leads";
-
-const SOURCE_LABELS: Record<string, string> = {
-  "land-near-mumbai": "Ad landing page",
-  home_hero_form: "Homepage hero",
-  home_enquiry_form: "Homepage enquiry",
-  site_popup: "Popup",
-  mobile_enquiry: "Mobile enquiry",
-  price_unlock_card: "Price unlock (card)",
-  price_unlock_sidebar: "Price unlock (sidebar)",
-  price_unlock_modal: "Price unlock (modal)",
-  site_visit: "Book site visit",
-};
+import { LEAD_STATUS_LABELS, SOURCE_LABELS, isQaLead, isSiteVisit, useAdminLeads, type AdminLead } from "@/lib/admin-leads";
 
 const RANGES = [
   { value: 7, label: "Last 7 days" },
@@ -58,7 +46,9 @@ function Breakdown({ title, rows, total }: { title: string; rows: [string, numbe
 }
 
 export default function ReportsPage() {
-  const { leads: all, loading, error } = useAdminLeads();
+  const { leads: allLeads, loading, error } = useAdminLeads();
+  // QA test enquiries are excluded from buyer reports.
+  const all = useMemo(() => allLeads.filter((l) => !isQaLead(l)), [allLeads]);
   const [days, setDays] = useState(30);
 
   const leads = useMemo(() => {

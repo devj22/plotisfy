@@ -6,7 +6,7 @@ import { MapPin, Plane, TrendingUp, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Locations – Panvel & Khalapur - Khopoli | Plotzify",
+  title: "Locations – Panvel, Khalapur - Khopoli & Karjat | Plotzify",
   description:
     "Explore premium land investment locations — Panvel near Navi Mumbai Airport and Khalapur - Khopoli on the Mumbai-Pune Expressway corridor.",
   alternates: { canonical: "/locations" },
@@ -43,6 +43,21 @@ const LOCATIONS = [
     icon: "🛣️",
     color: "bg-[#B86A3C]",
   },
+  {
+    name: "Karjat (Anjap)",
+    tagline: "3.5 acres of green-zone land in Anjap",
+    description:
+      "A specific 3.5-acre agricultural / green-zone parcel in Anjap, Karjat, offered as a direct proposal at an indicative total asking price of ₹5.6 crore, land only.",
+    href: "/properties/3-5-acre-green-zone-land-for-sale-in-anjap-karjat",
+    highlights: [
+      "3.5 acres (140 guntha)",
+      "Agricultural / green zone",
+      "₹5.6 crore indicative asking price",
+      "Road access",
+    ],
+    icon: "🌿",
+    color: "bg-[#2D7A4F]",
+  },
 ];
 
 export default function LocationsPage() {
@@ -60,7 +75,7 @@ export default function LocationsPage() {
               Our <span className="text-[#B86A3C]">Locations</span>
             </h1>
             <p className="text-white/70 text-lg max-w-2xl mx-auto">
-              Two of Maharashtra's most strategically positioned land investment corridors — both backed by major infrastructure projects.
+              Land in Panvel and Khalapur - Khopoli, plus a specific 3.5-acre parcel in Anjap, Karjat.
             </p>
           </div>
         </section>

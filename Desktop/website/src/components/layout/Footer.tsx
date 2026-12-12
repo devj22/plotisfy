@@ -75,6 +75,7 @@ export default function Footer() {
                 { label: "All Listings", href: "/properties" },
                 { label: "Plots in Panvel", href: "/locations/panvel" },
                 { label: "Plots in Khalapur - Khopoli", href: "/locations/khalapur" },
+                { label: "Karjat (Anjap)", href: "/properties/3-5-acre-green-zone-land-for-sale-in-anjap-karjat" },
                 { label: "Near Airport", href: "/locations/navi-mumbai-airport" },
                 { label: "Near Expressway", href: "/locations/expressway" },
               ].map((item) => (

@@ -67,5 +67,34 @@ export function useAdminLeads() {
   return { leads, loading, error, updateStatus };
 }
 
+/**
+ * QA / test enquiries: name starting with "QA" (e.g. "QA Test"). They stay in
+ * the leads list, labelled, but are left out of dashboard counts and reports.
+ */
+export const isQaLead = (l: Pick<AdminLead, "name">) => /^\s*qa\b/i.test(l.name);
+
+/** Location filters for the leads list; each matches the saved location preference. */
+export const LOCATION_FILTERS: { value: string; label: string; match: RegExp }[] = [
+  { value: "panvel", label: "Panvel", match: /panvel/i },
+  { value: "khalapur", label: "Khalapur - Khopoli", match: /khalapur|khopoli/i },
+  { value: "karjat", label: "Karjat", match: /karjat/i },
+];
+
+/** Readable names for the form a lead came from (lead.source). */
+export const SOURCE_LABELS: Record<string, string> = {
+  "land-near-mumbai": "Ad landing page",
+  home_hero_form: "Homepage hero",
+  home_enquiry_form: "Homepage enquiry",
+  site_popup: "Popup",
+  mobile_enquiry: "Mobile enquiry",
+  price_unlock_card: "Price unlock (card)",
+  price_unlock_sidebar: "Price unlock (sidebar)",
+  price_unlock_modal: "Price unlock (modal)",
+  site_visit: "Book site visit",
+  location_panvel_form: "Panvel page form",
+  location_khalapur_form: "Khalapur / Khopoli page form",
+  property_brief_form: "Property brief (Karjat / Anjap)",
+};
+
 export const isSiteVisit = (l: AdminLead) =>
   l.source === "site_visit" || l.leadStatus === "site_visit_planned" || l.leadStatus === "site_visit_done";

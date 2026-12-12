@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
-import { useAdminLeads } from "@/lib/admin-leads";
+import { isQaLead, useAdminLeads } from "@/lib/admin-leads";
 import { Property } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import {
@@ -32,7 +32,9 @@ export default function AdminDashboard() {
 
   const totalProperties = properties.filter((p) => p.published).length;
   const availableProperties = properties.filter((p) => p.status === "available").length;
-  const { leads: LEADS } = useAdminLeads();
+  const { leads: allLeads } = useAdminLeads();
+  // QA test enquiries are left out of dashboard figures.
+  const LEADS = allLeads.filter((l) => !isQaLead(l));
   const totalLeads = LEADS.length;
   const newLeads = LEADS.filter((l) => l.leadStatus === "new").length;
   const hotLeads = LEADS.filter((l) => Date.now() - new Date(l.createdAt).getTime() < 7 * 86400000).length;
