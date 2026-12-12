@@ -60,7 +60,7 @@ export default function BlogPage() {
                   className="bg-white rounded-2xl border border-[#E2DDD6] overflow-hidden hover:shadow-md transition-shadow group"
                 >
                   {blog.featuredImage && (
-                    <img src={blog.featuredImage} alt={blog.title} className="w-full h-44 object-cover" />
+                    <img src={blog.featuredImage} alt={blog.title} loading="lazy" className="w-full h-44 object-cover" />
                   )}
                   <div className="p-5">
                     <span className="text-xs font-semibold text-[#B86A3C] bg-[#B86A3C]/10 px-2 py-1 rounded-full">

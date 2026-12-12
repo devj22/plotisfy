@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Land Near Navi Mumbai Airport | Plotzify",
+  title: "Land Near Navi Mumbai Airport",
   description: "Invest in land plots near the upcoming Navi Mumbai International Airport. Verified listings with clear titles and road access.",
   alternates: { canonical: "/locations/navi-mumbai-airport" },
 };

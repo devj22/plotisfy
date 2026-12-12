@@ -10,6 +10,7 @@ import { getBlogBySlug, getPublishedBlogs } from "@/lib/cms";
 import { estimateReadingMinutes, splitParagraphs, parseBlock, initials } from "@/lib/blog";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { JsonLd, absoluteUrl, breadcrumbLd, cleanDescription, cleanTitle, pageMeta, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { ChevronLeft, ChevronRight, Calendar, Clock, Phone, MessageCircle } from "lucide-react";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,10 +19,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getBlogBySlug(slug);
   if (!post || !post.published) return { title: "Post" };
+  const meta = pageMeta({
+    title: cleanTitle(post.seoTitle || post.title),
+    description: cleanDescription(post.seoDescription || post.excerpt),
+    path: `/blog/${slug}`,
+    type: "article",
+    images: post.featuredImage ? [{ url: post.featuredImage, alt: post.title }] : undefined,
+  });
   return {
-    title: post.seoTitle || post.title,
-    description: post.seoDescription || post.excerpt,
-    alternates: { canonical: `/blog/${slug}` },
+    ...meta,
+    openGraph: { ...meta.openGraph, type: "article", publishedTime: post.createdAt, modifiedTime: post.createdAt },
   };
 }
 
@@ -42,6 +49,29 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: cleanDescription(post.seoDescription || post.excerpt, 300),
+            image: absoluteUrl(post.featuredImage || DEFAULT_OG_IMAGE.url),
+            datePublished: post.createdAt,
+            dateModified: post.createdAt,
+            author: /plotzify/i.test(post.author || "Plotzify")
+              ? { "@type": "Organization", name: "Plotzify" }
+              : { "@type": "Person", name: post.author },
+            publisher: { "@id": "https://www.plotzify.com/#organization" },
+            mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
+          },
+          breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+            { name: post.title, path: `/blog/${post.slug}` },
+          ]),
+        ]}
+      />
       <ReadingProgress />
       <Navbar />
       <article className="min-h-screen bg-[#F7F3ED]">

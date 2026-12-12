@@ -97,7 +97,7 @@ function DealCard({ deal }: { deal: Deal }) {
       <div className="relative h-44 bg-[#F7F3ED] overflow-hidden">
         {deal.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={deal.image} alt={deal.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img src={deal.image} alt={deal.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <Tag className="w-12 h-12 text-[#E2DDD6]" />

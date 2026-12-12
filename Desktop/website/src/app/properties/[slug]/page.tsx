@@ -20,8 +20,10 @@ import PropertyCard from "@/components/properties/PropertyCard";
 import { prisma } from "@/lib/prisma";
 import { mapDbProperty } from "@/lib/db-mappers";
 import { formatArea } from "@/lib/utils";
+import { JsonLd, absoluteUrl, breadcrumbLd, cleanDescription, cleanTitle, pageMeta } from "@/lib/seo";
 import { propertyOffer } from "@/lib/lead-qualifier";
 import EnquiryHero from "@/components/forms/EnquiryHero";
+import MapEmbed from "@/components/properties/MapEmbed";
 import {
   PropertyGallery,
   PriceUnlockBanner,
@@ -36,22 +38,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const row = await prisma.property.findFirst({ where: { slug, published: true } });
-  if (!row) return { title: "Property Not Found | Plotzify" };
+  if (!row) return { title: "Property Not Found" };
   const prop = mapDbProperty(row);
-  const title = prop.seoTitle ?? `${prop.title} | Plotzify`;
-  const description =
-    prop.seoDescription ??
-    `${prop.areaGuntha} Guntha plot in ${prop.village}, ${prop.taluka}. ${prop.investmentReasoning.slice(0, 120)}`;
-  return {
-    title,
-    description,
-    alternates: { canonical: `/properties/${slug}` },
-    openGraph: {
-      title,
-      description,
-      images: prop.gallery.length > 0 ? [prop.gallery[0]] : [],
-    },
-  };
+  return pageMeta({
+    title: cleanTitle(prop.seoTitle || prop.title),
+    description: cleanDescription(
+      prop.seoDescription ||
+        `${prop.areaGuntha} Guntha plot in ${[prop.village, prop.taluka].filter(Boolean).join(", ")}. ${prop.investmentReasoning}`,
+    ),
+    path: `/properties/${slug}`,
+    images: prop.gallery.length > 0 ? [{ url: prop.gallery[0], alt: prop.title }] : undefined,
+  });
 }
 
 export default async function PropertyDetailPage({
@@ -70,6 +67,39 @@ export default async function PropertyDetailPage({
 
   const property = mapDbProperty(row);
   const offer = propertyOffer(property.id);
+
+  // Structured data. The price is included only where the page shows it
+  // openly (property offers); other listings keep it behind the enquiry form.
+  const place = [property.village, property.taluka].filter(Boolean).join(", ");
+  const listingLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: property.title,
+    url: absoluteUrl(`/properties/${property.slug}`),
+    description: cleanDescription(property.seoDescription || property.investmentReasoning || property.title, 300),
+    image: property.gallery.map(absoluteUrl),
+    datePosted: property.createdAt,
+    dateModified: property.updatedAt,
+    about: {
+      "@type": "Place",
+      name: place || property.location,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: property.village || property.location,
+        addressRegion: "Maharashtra",
+        addressCountry: "IN",
+      },
+      ...(property.coordinates.lat && property.coordinates.lng
+        ? { geo: { "@type": "GeoCoordinates", latitude: property.coordinates.lat, longitude: property.coordinates.lng } }
+        : {}),
+    },
+    offers: {
+      "@type": "Offer",
+      availability: property.status === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+      ...(offer && property.priceTotal > 0 ? { price: property.priceTotal, priceCurrency: "INR" } : {}),
+    },
+    provider: { "@id": "https://www.plotzify.com/#organization" },
+  };
   const similar = allPublished
     .filter((p) => p.slug !== slug && p.location === row.location)
     .slice(0, 3)
@@ -77,6 +107,16 @@ export default async function PropertyDetailPage({
 
   return (
     <>
+      <JsonLd
+        data={[
+          listingLd,
+          breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Properties", path: "/properties" },
+            { name: property.title, path: `/properties/${property.slug}` },
+          ]),
+        ]}
+      />
       <Navbar />
       <main className="min-h-screen bg-[#F7F3ED]">
         {/* Breadcrumb */}
@@ -212,7 +252,8 @@ export default async function PropertyDetailPage({
                 <p className="text-[#6B7B94] text-sm leading-relaxed">{property.whyThisProperty}</p>
               </div>
 
-              {/* Nearby Landmarks */}
+              {/* Nearby Landmarks (hidden when the listing has none) */}
+              {property.nearbyLandmarks.length > 0 && (
               <div className="bg-white rounded-2xl p-6 border border-[#E2DDD6]">
                 <h2 className="text-[#0D2F5B] font-bold text-lg mb-4">Nearby Landmarks &amp; Distances</h2>
                 <div className="space-y-3">
@@ -229,31 +270,19 @@ export default async function PropertyDetailPage({
                   ))}
                 </div>
               </div>
+              )}
 
-              {/* Map */}
-              <div className="bg-white rounded-2xl p-6 border border-[#E2DDD6]">
-                <h2 className="text-[#0D2F5B] font-bold text-lg mb-4">Location on Map</h2>
-                <div className="bg-[#F7F3ED] rounded-xl h-64 flex items-center justify-center border border-[#E2DDD6]">
-                  <div className="text-center">
-                    <MapPin className="w-8 h-8 text-[#B86A3C] mx-auto mb-2" />
-                    <p className="text-[#6B7B94] text-sm">
-                      {property.village}, {property.taluka}
-                    </p>
-                    <p className="text-xs text-[#6B7B94] mt-1">
-                      {property.coordinates.lat.toFixed(4)}, {property.coordinates.lng.toFixed(4)}
-                    </p>
-                    <a
-                      href={`https://maps.google.com/?q=${property.coordinates.lat},${property.coordinates.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-[#0D2F5B] border border-[#0D2F5B] px-3 py-1.5 rounded-lg hover:bg-[#0D2F5B] hover:text-white transition-colors"
-                    >
-                      <Navigation className="w-3 h-3" />
-                      Open in Maps
-                    </a>
-                  </div>
+              {/* Map (only when the listing has coordinates) */}
+              {property.coordinates.lat !== 0 && property.coordinates.lng !== 0 && (
+                <div className="bg-white rounded-2xl p-6 border border-[#E2DDD6]">
+                  <h2 className="text-[#0D2F5B] font-bold text-lg mb-4">Location on Map</h2>
+                  <MapEmbed
+                    lat={property.coordinates.lat}
+                    lng={property.coordinates.lng}
+                    label={[property.village, property.taluka].filter(Boolean).join(", ") || property.location}
+                  />
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Sticky Right Sidebar — client component */}

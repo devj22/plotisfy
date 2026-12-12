@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { canOptimize } from "@/lib/images";
 import {
   CheckCircle, Phone, MessageCircle, Calendar, Download,
   ChevronLeft, ChevronRight, ArrowRight, Lock, X,
@@ -215,7 +217,20 @@ export function PropertyGallery({ gallery, title }: { gallery: string[]; title: 
     <div className="bg-white rounded-2xl overflow-hidden border border-[#E2DDD6]">
       <div className="relative h-72 md:h-[420px] bg-[#0D2F5B]/5 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={current} src={gallery[current]} alt={`${title} — Photo ${current + 1}`} className="w-full h-full object-cover" style={{ animation: animating ? "galleryFade 0.3s ease-in-out" : "none" }} />
+        {gallery[current] && (
+          <Image
+            key={current}
+            src={gallery[current]}
+            alt={`${title} — Photo ${current + 1}`}
+            fill
+            priority={current === 0}
+            fetchPriority={current === 0 ? "high" : "auto"}
+            sizes="(min-width: 1024px) 66vw, 100vw"
+            unoptimized={!canOptimize(gallery[current])}
+            className="object-cover"
+            style={{ animation: animating ? "galleryFade 0.3s ease-in-out" : "none" }}
+          />
+        )}
         <div className="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
         {gallery.length > 1 && <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full">📷 {gallery.length} Photos</div>}
         {gallery.length > 1 && <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full">{current + 1} / {gallery.length}</div>}
@@ -232,7 +247,7 @@ export function PropertyGallery({ gallery, title }: { gallery: string[]; title: 
           {gallery.map((img, i) => (
             <button key={i} onClick={() => goTo(i)} aria-label={`View photo ${i + 1}`} className={`relative flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden transition-all duration-200 ${i === current ? "ring-2 ring-[#B86A3C] ring-offset-1 scale-105" : "opacity-55 hover:opacity-90 hover:scale-105"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt="" className="w-full h-full object-cover" />
+              <img src={img} alt={`${title} — photo ${i + 1} thumbnail`} loading="lazy" className="w-full h-full object-cover" />
               {i === 0 && <div className="absolute bottom-0 inset-x-0 bg-[#B86A3C]/80 text-white text-[8px] font-bold text-center py-0.5">MAIN</div>}
             </button>
           ))}
@@ -241,7 +256,7 @@ export function PropertyGallery({ gallery, title }: { gallery: string[]; title: 
       {gallery.length > 1 && gallery.length <= 8 && (
         <div className="flex justify-center gap-1.5 pb-3 md:hidden">
           {gallery.map((_, i) => (
-            <button key={i} onClick={() => goTo(i)} className={`rounded-full transition-all ${i === current ? "w-5 h-2 bg-[#B86A3C]" : "w-2 h-2 bg-[#E2DDD6] hover:bg-[#6B7B94]"}`} />
+            <button key={i} onClick={() => goTo(i)} aria-label={`View photo ${i + 1}`} className={`rounded-full transition-all ${i === current ? "w-5 h-2 bg-[#B86A3C]" : "w-2 h-2 bg-[#E2DDD6] hover:bg-[#6B7B94]"}`} />
           ))}
         </div>
       )}

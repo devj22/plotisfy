@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { canOptimize } from "@/lib/images";
 import { MapPin, Maximize2, CheckCircle, MessageCircle, X, Lock } from "lucide-react";
 import { Property } from "@/types";
 import { formatPrice, formatArea } from "@/lib/utils";
@@ -59,11 +61,16 @@ export default function PropertyCard({ property, className }: PropertyCardProps)
       >
         {/* Image */}
         <div className="relative h-52 overflow-hidden">
-          <img
-            src={property.gallery[0]}
-            alt={property.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
+          {property.gallery[0] && (
+            <Image
+              src={property.gallery[0]}
+              alt={property.title}
+              fill
+              sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+              unoptimized={!canOptimize(property.gallery[0])}
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          )}
           <div className="absolute top-3 left-3">
             <span className={cn("text-xs font-semibold px-2.5 py-1 rounded-full border", statusColor)}>
               {statusLabel}

@@ -6,7 +6,7 @@ import { MapPin, Plane, TrendingUp, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Locations – Panvel, Khalapur - Khopoli & Karjat | Plotzify",
+  title: "Locations – Panvel, Khalapur - Khopoli & Karjat",
   description:
     "Explore premium land investment locations — Panvel near Navi Mumbai Airport and Khalapur - Khopoli on the Mumbai-Pune Expressway corridor.",
   alternates: { canonical: "/locations" },

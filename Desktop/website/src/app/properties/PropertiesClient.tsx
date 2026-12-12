@@ -142,6 +142,7 @@ export default function PropertiesPage() {
               {/* Sort */}
               <div className="ml-auto flex items-center gap-2 flex-shrink-0">
                 <select
+                  aria-label="Sort listings"
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortOption)}
                   className="text-xs border border-[#E2DDD6] rounded-lg px-3 py-1.5 text-[#162338] focus:outline-none focus:ring-1 focus:ring-[#0D2F5B]"
@@ -235,6 +236,7 @@ function FilterSelect({ value, onChange, label, options }: FilterSelectProps) {
   return (
     <div className="relative flex-shrink-0">
       <select
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={`appearance-none text-xs font-medium px-3 py-1.5 pr-7 rounded-full border transition-colors focus:outline-none cursor-pointer ${

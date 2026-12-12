@@ -19,7 +19,8 @@ export default function FloatingWhatsApp() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/whatsapp-icon.png"
-        alt="WhatsApp"
+        alt=""
+        loading="lazy"
         width={36}
         height={36}
         className="flex-shrink-0 rounded-full"

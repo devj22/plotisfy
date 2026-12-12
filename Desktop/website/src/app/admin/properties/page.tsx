@@ -706,7 +706,7 @@ function Step5({ data, set }: StepProps) {
     <div className="space-y-4">
       <h2 className="text-[#0D2F5B] font-bold text-lg mb-5">SEO & Publish</h2>
       <Field label="SEO Title">
-        <input className={inputCls} value={data.seoTitle} onChange={(e) => set("seoTitle", e.target.value)} placeholder="Property name | Location | Plotzify" />
+        <input className={inputCls} value={data.seoTitle} onChange={(e) => set("seoTitle", e.target.value)} placeholder="Property name | Location (Plotzify is added automatically)" />
       </Field>
       <Field label="SEO Meta Description">
         <textarea rows={3} className={inputCls + " resize-none"} value={data.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} placeholder="160 characters max..." />

@@ -3,6 +3,8 @@ import Footer from "@/components/layout/Footer";
 import MobileCTA from "@/components/layout/MobileCTA";
 import PropertyCard from "@/components/properties/PropertyCard";
 import EnquiryHero from "@/components/forms/EnquiryHero";
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import { pageMeta } from "@/lib/seo";
 import { INFRASTRUCTURE_HIGHLIGHTS } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { mapDbProperty } from "@/lib/db-mappers";
@@ -14,12 +16,11 @@ import type { Metadata } from "next";
 // cards never show stale area, price or availability.
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Plots in Khalapur - Khopoli – Land Near Mumbai-Pune Expressway",
-  description:
-    "Verified land plots in Khalapur - Khopoli, Maharashtra. Near Mumbai-Pune Expressway, ideal for weekend homes, farmhouses, and investment. Clear titles.",
-  alternates: { canonical: "/locations/khalapur" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Land & Plots for Sale in Khalapur and Khopoli",
+  description: "Land for sale in Khalapur and Khopoli on the Mumbai–Pune Expressway corridor. Land-only budgets from ₹2.5 crore. See available parcels.",
+  path: "/locations/khalapur",
+});
 
 export default async function KhalaburPage() {
   const rows = await prisma.property
@@ -33,6 +34,13 @@ export default async function KhalaburPage() {
     <>
       <Navbar />
       <main>
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Locations", path: "/locations" },
+            { name: "Khalapur - Khopoli", path: "/locations/khalapur" },
+          ]}
+        />
         <EnquiryHero
           bg="bg-[#162338]"
           eyebrow="Khalapur + Khopoli land enquiries"

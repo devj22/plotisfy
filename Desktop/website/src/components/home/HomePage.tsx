@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Search,
   ChevronRight,
@@ -67,12 +68,14 @@ export default function HomePage() {
     <main>
       {/* ===== HERO ===== */}
       <section className="relative min-h-[85vh] flex items-center overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600')",
-          }}
+        <Image
+          src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600"
+          alt="Open land near Navi Mumbai"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover object-center"
         />
         <div className="absolute inset-0 gradient-hero" />
 
@@ -205,10 +208,12 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Panvel */}
             <div className="relative rounded-2xl overflow-hidden group h-80">
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800"
                 alt="Panvel"
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0D2F5B]/90 via-[#0D2F5B]/30 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
@@ -231,10 +236,12 @@ export default function HomePage() {
 
             {/* Khalapur - Khopoli */}
             <div className="relative rounded-2xl overflow-hidden group h-80">
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800"
                 alt="Khalapur - Khopoli"
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#162338]/90 via-[#162338]/30 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
@@ -365,9 +372,12 @@ export default function HomePage() {
             </div>
 
             <div className="relative">
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=700"
                 alt="Plotzify Team"
+                width={700}
+                height={384}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 className="rounded-2xl w-full object-cover h-96"
               />
               {/* Floating badge */}

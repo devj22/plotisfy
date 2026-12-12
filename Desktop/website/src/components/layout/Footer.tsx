@@ -96,10 +96,10 @@ export default function Footer() {
             <h4 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">Why Invest</h4>
             <ul className="space-y-2.5">
               {[
-                { label: "Why Panvel", href: "/why-invest/panvel" },
-                { label: "Why Khalapur - Khopoli", href: "/why-invest/khalapur" },
-                { label: "Infrastructure", href: "/why-invest/infrastructure" },
-                { label: "Buyer Guides", href: "/why-invest/guides" },
+                { label: "Why Panvel", href: "/locations/panvel" },
+                { label: "Why Khalapur - Khopoli", href: "/locations/khalapur" },
+                { label: "Infrastructure", href: "/why-invest" },
+                { label: "Buyer Guides", href: "/blog" },
                 { label: "Testimonials", href: "/testimonials" },
               ].map((item) => (
                 <li key={item.label}>

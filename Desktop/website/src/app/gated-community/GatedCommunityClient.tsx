@@ -95,7 +95,7 @@ function ProjectCard({ project }: { project: GatedProject }) {
       <div className="relative h-48 bg-[#0D2F5B]/5 overflow-hidden">
         {gallery[0] ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={gallery[0]} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img src={gallery[0]} alt={project.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <Home className="w-12 h-12 text-[#E2DDD6]" />

@@ -3,7 +3,7 @@ import Footer from "@/components/layout/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Plotzify",
+  title: "Terms of Service",
   description: "Terms and conditions for using Plotzify's land investment platform.",
   alternates: { canonical: "/terms" },
 };

@@ -3,6 +3,8 @@ import Footer from "@/components/layout/Footer";
 import MobileCTA from "@/components/layout/MobileCTA";
 import PropertyCard from "@/components/properties/PropertyCard";
 import EnquiryHero from "@/components/forms/EnquiryHero";
+import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import { pageMeta } from "@/lib/seo";
 import { INFRASTRUCTURE_HIGHLIGHTS } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { mapDbProperty } from "@/lib/db-mappers";
@@ -14,12 +16,11 @@ import type { Metadata } from "next";
 // cards never show stale area, price or availability.
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Plots in Panvel – Land Near Navi Mumbai Airport",
-  description:
-    "Verified land plots in Panvel, Maharashtra. Near Navi Mumbai International Airport and Atal Setu. Clear titles, road access, strong investment case.",
-  alternates: { canonical: "/locations/panvel" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Land for Sale in Panvel near Navi Mumbai Airport",
+  description: "Land for sale in Panvel near Navi Mumbai Airport and Atal Setu. Land-only budgets from ₹2.5 crore. See available parcels and request a shortlist.",
+  path: "/locations/panvel",
+});
 
 export default async function PanvelPage() {
   const rows = await prisma.property.findMany({ where: { location: "Panvel", published: true, status: "available" } }).catch(() => []);
@@ -30,6 +31,13 @@ export default async function PanvelPage() {
       <Navbar />
       <main>
         {/* Hero */}
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Locations", path: "/locations" },
+            { name: "Panvel", path: "/locations/panvel" },
+          ]}
+        />
         <EnquiryHero
           eyebrow="Panvel land enquiries"
           headline="Looking for land in Panvel?"

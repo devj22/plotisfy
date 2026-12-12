@@ -3,7 +3,7 @@ import { CheckCircle, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Thank You | Plotzify",
+  title: "Thank You",
   description: "Thanks for reaching out to Plotzify. Our team will contact you shortly.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/thank-you" },
