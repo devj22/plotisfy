@@ -3,20 +3,15 @@
 import { useId, useState } from "react";
 import { ArrowRight, Info } from "lucide-react";
 import { useLeadSubmission } from "@/lib/use-lead-submission";
-import {
-  AREA_UNITS,
-  BUDGET_OPTIONS,
-  BELOW_BUDGET_MESSAGE,
-  PURPOSE_OPTIONS,
-  QUALIFIER_TEXT,
-  budgetOption,
-  checkQualifier,
-} from "@/lib/lead-qualifier";
+import { AREA_UNITS, PURPOSE_OPTIONS, budgetRulesFor, checkQualifier } from "@/lib/lead-qualifier";
 
 interface Props {
   /** Form identifier saved with the lead, e.g. "home_hero_form". */
   source: string;
-  /** For price-unlock forms: the property the enquiry is about. */
+  /**
+   * For property forms: the property the enquiry is about. A property with
+   * its own offer (PROPERTY_OFFERS) gets its own budget choices.
+   */
   propertyId?: string;
   /** Free-text context saved in the lead's message. */
   context?: string;
@@ -60,11 +55,12 @@ export default function QualifiedLeadForm({
   const [phone, setPhone] = useState("");
   const [purpose, setPurpose] = useState("");
   const [areaValue, setAreaValue] = useState("");
-  const [areaUnit, setAreaUnit] = useState("acres");
+  const [areaUnit, setAreaUnit] = useState("");
   const [areaGuidance, setAreaGuidance] = useState(false);
   const [localError, setLocalError] = useState("");
 
-  const option = budgetOption(budget);
+  const rules = budgetRulesFor(propertyId);
+  const option = rules.options.find((b) => b.value === budget);
   const below = option?.eligible === false;
   const eligible = option?.eligible === true;
 
@@ -77,7 +73,7 @@ export default function QualifiedLeadForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const check = checkQualifier({ budget, purpose, areaValue, areaUnit, areaGuidance });
+    const check = checkQualifier({ budget, purpose, areaValue, areaUnit, areaGuidance, propertyId });
     if (!check.ok) {
       setLocalError(check.reason === "below_budget" ? "" : check.message);
       return;
@@ -94,6 +90,9 @@ export default function QualifiedLeadForm({
       propertyId: propertyId ?? "",
       message: context ?? "",
       ...extraPayload,
+    }, {
+      lead_location: extraPayload?.locationPreference ?? "",
+      property_id: propertyId ?? "",
     });
     if (saved) onSaved();
   }
@@ -102,7 +101,7 @@ export default function QualifiedLeadForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3" noValidate={below}>
-      <p className={`text-xs font-semibold ${dark ? "text-[#E7B08A]" : "text-[#B86A3C]"}`}>{QUALIFIER_TEXT}</p>
+      <p className={`text-xs font-semibold ${dark ? "text-[#E7B08A]" : "text-[#B86A3C]"}`}>{rules.qualifierText}</p>
 
       <div>
         <label htmlFor={`${id}-budget`} className={labelCls}>Land-only purchase budget *</label>
@@ -114,7 +113,7 @@ export default function QualifiedLeadForm({
           className={inputCls}
         >
           <option value="" disabled>Select your budget</option>
-          {BUDGET_OPTIONS.map((b) => (
+          {rules.options.map((b) => (
             <option key={b.value} value={b.value}>{b.label}</option>
           ))}
         </select>
@@ -126,7 +125,7 @@ export default function QualifiedLeadForm({
           className={`flex gap-2 rounded-xl p-3 text-sm leading-snug ${dark ? "bg-white/10 text-white/90 border border-white/20" : "bg-[#F7F3ED] text-[#162338] border border-[#E2DDD6]"}`}
         >
           <Info className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#B86A3C]" />
-          <span>{BELOW_BUDGET_MESSAGE}</span>
+          <span>{rules.belowMessage}</span>
         </div>
       )}
 
@@ -171,11 +170,13 @@ export default function QualifiedLeadForm({
               />
               <select
                 aria-label="Area unit"
+                required={!areaGuidance}
                 disabled={areaGuidance}
-                value={areaUnit}
+                value={areaGuidance ? "" : areaUnit}
                 onChange={(e) => setAreaUnit(e.target.value)}
                 className={`${inputCls} !w-28 flex-shrink-0 disabled:opacity-50`}
               >
+                <option value="" disabled>Unit</option>
                 {AREA_UNITS.map((u) => (
                   <option key={u.value} value={u.value}>{u.label}</option>
                 ))}

@@ -30,6 +30,9 @@ const OBJECT_ID_RE = /^[0-9a-f]{24}$/i;
  * Every form asks the land purchase budget first. Budgets below ₹2.5 crore get
  * 422 { error: "below_budget" } and nothing is saved. Eligible leads must give
  * purpose and required land area; price-unlock leads must name a property.
+ * A property with its own offer (see PROPERTY_OFFERS, e.g. the ₹5.6 crore
+ * Anjap listing) only accepts its own budget bands; below its minimum the
+ * enquiry gets 422 and nothing is saved.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -42,29 +45,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "validation", field: "phone" }, { status: 400 });
     }
 
+    const source = str(body.source, 60);
+    const propertyIdRaw = str(body.propertyId, 24);
+    let property: { id: string; title: string; propertyCode: string; location: string } | null = null;
+    if (OBJECT_ID_RE.test(propertyIdRaw)) {
+      property = await prisma.property.findUnique({
+        where: { id: propertyIdRaw },
+        select: { id: true, title: true, propertyCode: true, location: true },
+      });
+    }
+
     const q = checkQualifier({
       budget: str(body.budget, 40),
       purpose: str(body.purpose, 40),
       areaValue: str(body.areaValue, 20),
       areaUnit: str(body.areaUnit, 20),
       areaGuidance: !!str(body.areaGuidance, 5),
+      propertyId: property?.id,
     });
     if (!q.ok) {
       return q.reason === "below_budget"
-        ? NextResponse.json({ error: "below_budget" }, { status: 422 })
+        ? NextResponse.json({ error: "below_budget", message: q.message }, { status: 422 })
         : NextResponse.json({ error: "validation", field: q.field }, { status: 400 });
     }
 
-    const source = str(body.source, 60);
-    const propertyIdRaw = str(body.propertyId, 24);
-    let property: { id: string; title: string; propertyCode: string } | null = null;
-    if (OBJECT_ID_RE.test(propertyIdRaw)) {
-      property = await prisma.property.findUnique({
-        where: { id: propertyIdRaw },
-        select: { id: true, title: true, propertyCode: true },
-      });
-    }
-    if (source.startsWith("price_unlock") && !property) {
+    if ((source.startsWith("price_unlock") || source.startsWith("property_")) && !property) {
       return NextResponse.json({ error: "validation", field: "propertyId" }, { status: 400 });
     }
 
@@ -79,7 +84,7 @@ export async function POST(req: NextRequest) {
         name,
         phone,
         email: str(body.email, 120),
-        locationPreference: str(body.locationPreference, 120),
+        locationPreference: str(body.locationPreference, 120) || property?.location || "",
         budgetRange: q.budgetLabel,
         intendedUse: q.purposeLabel,
         landArea: q.landArea,

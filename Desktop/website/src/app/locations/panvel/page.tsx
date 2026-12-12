@@ -2,12 +2,17 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import MobileCTA from "@/components/layout/MobileCTA";
 import PropertyCard from "@/components/properties/PropertyCard";
+import EnquiryHero from "@/components/forms/EnquiryHero";
 import { INFRASTRUCTURE_HIGHLIGHTS } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { mapDbProperty } from "@/lib/db-mappers";
-import { MapPin, TrendingUp, Plane, CheckCircle, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
+
+// Listings come from the database: re-render at most every 5 minutes so
+// cards never show stale area, price or availability.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Plots in Panvel – Land Near Navi Mumbai Airport",
@@ -17,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PanvelPage() {
-  const rows = await prisma.property.findMany({ where: { location: "Panvel", published: true } }).catch(() => []);
+  const rows = await prisma.property.findMany({ where: { location: "Panvel", published: true, status: "available" } }).catch(() => []);
   const panvelProps = rows.map(mapDbProperty);
 
   return (
@@ -25,34 +30,49 @@ export default async function PanvelPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-[#0D2F5B] py-16 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white/80 text-xs font-medium px-3 py-1.5 rounded-full mb-6">
-              <MapPin className="w-3.5 h-3.5 text-[#B86A3C]" /> Raigad District · Maharashtra
+        <EnquiryHero
+          eyebrow="Panvel land enquiries"
+          headline="Looking for land in Panvel?"
+          intro="Discuss agricultural or residential land that fits your location, area and intended use."
+          priceLine="₹2.5 crore+"
+          priceNote="Land-only purchase budget"
+          cta="Request a Panvel shortlist"
+          ctaNote="Parcel location, acreage and asking price before a site visit."
+          form={{
+            source: "location_panvel_form",
+            heading: "Tell us what you need",
+            submitLabel: "Request a Panvel shortlist",
+            successMessage: "Thank you. Plotzify has received your Panvel land enquiry. Our team will contact you to discuss matching land.",
+            locations: ["Panvel"],
+            context: "Location page enquiry",
+          }}
+        />
+
+        {/* Infrastructure */}
+        <section className="py-14 bg-[#F7F3ED] px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-[#0D2F5B] text-2xl font-bold">
+                  Available Plots in Panvel ({panvelProps.length})
+                </h2>
+                <p className="text-[#6B7B94] text-sm mt-1">All listings are verified by our team</p>
+              </div>
+              <Link
+                href="/properties?location=panvel"
+                className="hidden sm:flex items-center gap-1.5 text-[#0D2F5B] font-semibold text-sm hover:text-[#B86A3C] transition-colors"
+              >
+                View All <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-            <h1 className="text-white text-3xl md:text-5xl font-bold mb-4">
-              Land Plots in <span className="text-[#B86A3C]">Panvel</span>
-            </h1>
-            <p className="text-white/70 text-lg leading-relaxed max-w-2xl mx-auto mb-8">
-              Panvel sits at the intersection of three major infrastructure projects — the Navi Mumbai
-              International Airport, Atal Setu, and the Mumbai-Pune Expressway. It is Maharashtra's most
-              compelling land investment story.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <span className="flex items-center gap-2 bg-white/10 text-white text-sm px-3 py-1.5 rounded-lg">
-                <Plane className="w-4 h-4 text-[#B86A3C]" /> 5–18 km from Airport
-              </span>
-              <span className="flex items-center gap-2 bg-white/10 text-white text-sm px-3 py-1.5 rounded-lg">
-                <CheckCircle className="w-4 h-4 text-[#2D7A4F]" /> CIDCO-Approved Zones
-              </span>
-              <span className="flex items-center gap-2 bg-white/10 text-white text-sm px-3 py-1.5 rounded-lg">
-                <TrendingUp className="w-4 h-4 text-[#B86A3C]" /> 18–25% Annual Appreciation
-              </span>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {panvelProps.map((p) => (
+                <PropertyCard key={p.id} property={p} />
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Infrastructure */}
         <section className="py-12 bg-white px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <h2 className="text-[#0D2F5B] text-2xl font-bold text-center mb-8">
@@ -82,31 +102,6 @@ export default async function PanvelPage() {
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Listings */}
-        <section className="py-14 bg-[#F7F3ED] px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h2 className="text-[#0D2F5B] text-2xl font-bold">
-                  Available Plots in Panvel ({panvelProps.length})
-                </h2>
-                <p className="text-[#6B7B94] text-sm mt-1">All listings are verified by our team</p>
-              </div>
-              <Link
-                href="/properties?location=panvel"
-                className="hidden sm:flex items-center gap-1.5 text-[#0D2F5B] font-semibold text-sm hover:text-[#B86A3C] transition-colors"
-              >
-                View All <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {panvelProps.map((p) => (
-                <PropertyCard key={p.id} property={p} />
               ))}
             </div>
           </div>

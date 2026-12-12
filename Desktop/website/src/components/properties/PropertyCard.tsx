@@ -8,6 +8,7 @@ import { formatPrice, formatArea } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { reportConversion } from "@/lib/gtag";
 import QualifiedLeadForm from "@/components/forms/QualifiedLeadForm";
+import { propertyOffer } from "@/lib/lead-qualifier";
 
 const PRICE_KEY = "plotzify_price_unlocked";
 
@@ -17,7 +18,9 @@ interface PropertyCardProps {
 }
 
 export default function PropertyCard({ property, className }: PropertyCardProps) {
-  const [priceUnlocked, setPriceUnlocked] = useState(false);
+  const [unlocked, setPriceUnlocked] = useState(false);
+  // A property with a published offer always shows its asking price.
+  const priceUnlocked = unlocked || !!propertyOffer(property.id);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {

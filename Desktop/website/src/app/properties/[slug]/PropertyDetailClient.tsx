@@ -10,11 +10,19 @@ import { Property } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import { reportConversion } from "@/lib/gtag";
 import QualifiedLeadForm from "@/components/forms/QualifiedLeadForm";
+import { propertyOffer } from "@/lib/lead-qualifier";
 
 const PRICE_KEY = "plotzify_price_unlocked";
 
-export function useLocalPriceUnlock() {
-  const [priceUnlocked, setPriceUnlocked] = useState(false);
+/**
+ * Whether to show the price. A property with a published offer
+ * (PROPERTY_OFFERS) always shows its price, so the page doesn't say
+ * "Price hidden" next to the asking price stated in its enquiry section.
+ */
+export function useLocalPriceUnlock(propertyId?: string) {
+  const published = !!propertyOffer(propertyId);
+  const [unlocked, setPriceUnlocked] = useState(false);
+  const priceUnlocked = published || unlocked;
   useEffect(() => {
     if (typeof window !== "undefined" && localStorage.getItem(PRICE_KEY)) {
       setPriceUnlocked(true);
@@ -29,7 +37,7 @@ export function useLocalPriceUnlock() {
 
 // ── Price Unlock Banner (below gallery) ────────────────────────────────────
 export function PriceUnlockBanner({ property }: { property: Property }) {
-  const { priceUnlocked, unlock } = useLocalPriceUnlock();
+  const { priceUnlocked, unlock } = useLocalPriceUnlock(property.id);
   const [showModal, setShowModal] = useState(false);
 
   if (priceUnlocked) {
@@ -92,7 +100,7 @@ export function PriceUnlockBanner({ property }: { property: Property }) {
 
 // ── Sidebar: locked form or revealed price + actions ───────────────────────
 export function PriceSidebar({ property }: { property: Property }) {
-  const { priceUnlocked, unlock } = useLocalPriceUnlock();
+  const { priceUnlocked, unlock } = useLocalPriceUnlock(property.id);
 
   function onSaved() {
     unlock();
@@ -164,7 +172,7 @@ export function PriceSidebar({ property }: { property: Property }) {
 
 // ── Locked / Unlocked quick fact ───────────────────────────────────────────
 export function LockedPriceFacts({ property }: { property: Property }) {
-  const { priceUnlocked } = useLocalPriceUnlock();
+  const { priceUnlocked } = useLocalPriceUnlock(property.id);
   if (priceUnlocked) {
     return (
       <>
