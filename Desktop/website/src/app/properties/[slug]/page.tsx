@@ -20,6 +20,8 @@ import PropertyCard from "@/components/properties/PropertyCard";
 import { prisma } from "@/lib/prisma";
 import { mapDbProperty } from "@/lib/db-mappers";
 import { formatArea } from "@/lib/utils";
+import { propertyOffer } from "@/lib/lead-qualifier";
+import EnquiryHero from "@/components/forms/EnquiryHero";
 import {
   PropertyGallery,
   PriceUnlockBanner,
@@ -67,6 +69,7 @@ export default async function PropertyDetailPage({
   if (!row) notFound();
 
   const property = mapDbProperty(row);
+  const offer = propertyOffer(property.id);
   const similar = allPublished
     .filter((p) => p.slug !== slug && p.location === row.location)
     .slice(0, 3)
@@ -86,6 +89,25 @@ export default async function PropertyDetailPage({
             <span className="text-[#162338] font-medium truncate">{property.title}</span>
           </div>
         </div>
+
+        {offer && (
+          <EnquiryHero
+            headlineAs="h2"
+            eyebrow={offer.hero.eyebrow}
+            headline={offer.hero.headline}
+            priceLine={offer.hero.priceLine}
+            priceNote={offer.hero.priceNote}
+            cta={offer.hero.cta}
+            form={{
+              source: "property_brief_form",
+              propertyId: property.id,
+              heading: offer.hero.formHeading,
+              submitLabel: offer.hero.cta,
+              successMessage: offer.hero.successMessage,
+              context: `Property brief request: ${property.title}`,
+            }}
+          />
+        )}
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

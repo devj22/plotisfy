@@ -119,7 +119,7 @@ export const FAQS = [
     id: "4",
     question: "What is the typical appreciation expectation in these areas?",
     answer:
-      "Infrastructure corridors in Panvel have seen 15–25% annual appreciation in recent years. Khalapur - Khopoli has shown 10–18% appreciation, with acceleration expected post-expressway missing link completion. Past returns do not guarantee future performance.",
+      "We don't quote a fixed appreciation rate. Land prices vary widely by village, zone, road access and title, and there is no official price index for these areas. Infrastructure such as Navi Mumbai International Airport, Atal Setu and the Mumbai–Pune Expressway Missing Link can support demand, but returns are not guaranteed. For a specific parcel, we can share recent asking and transaction rates we know of nearby.",
     category: "Investment",
   },
   {
