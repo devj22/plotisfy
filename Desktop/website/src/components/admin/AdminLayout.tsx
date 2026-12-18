@@ -10,7 +10,6 @@ import {
   Calendar,
   FileText,
   BarChart3,
-  Settings,
   LogOut,
   Menu,
   X,
@@ -43,6 +42,11 @@ const NAV_ITEMS = [
     icon: Home,
   },
   {
+    label: "Land Deals",
+    href: "/admin/land-deals",
+    icon: FileText,
+  },
+  {
     label: "Site Visits",
     href: "/admin/site-visits",
     icon: Calendar,
@@ -51,22 +55,13 @@ const NAV_ITEMS = [
     label: "Content",
     href: "/admin/content",
     icon: FileText,
-    children: [
-      { label: "Pages", href: "/admin/content/pages" },
-      { label: "Blogs", href: "/admin/content/blogs" },
-      { label: "Testimonials", href: "/admin/content/testimonials" },
-      { label: "FAQs", href: "/admin/content/faqs" },
-    ],
+    // Only Blogs is editable in admin; pages, testimonials and FAQs live in code.
+    children: [{ label: "Blogs", href: "/admin/content/blogs" }],
   },
   {
     label: "Reports",
     href: "/admin/reports",
     icon: BarChart3,
-  },
-  {
-    label: "Users & Roles",
-    href: "/admin/users",
-    icon: Settings,
   },
 ];
 
